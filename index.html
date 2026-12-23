@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>رفيقي — مساعدك الذكي الخاص واستوديو الفيديو</title>
+  <meta name="description" content="مساعد ذكي خاص يعمل على موبايلك مع حفظ محلي كامل للبيانات واستوديو مجاني لعمل فيديوهات مونتاج بالصوت والصور." />
+  <meta name="theme-color" content="#0F2A2E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="رفيقي" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Side Rail (RTL Right) -->
+    <aside class="side-rail" aria-label="التنقل الرئيسي">
+      <div class="brand">
+        <img class="brand-logo" src="./assets/icon-192.png" alt="شعار رفيقي" />
+        <div class="brand-text">
+          <span class="brand-name">رفيقي</span>
+          <span class="brand-tagline">مساعدك الخاص على جهازك</span>
+        </div>
+      </div>
+
+      <nav class="rail-nav">
+        <button class="nav-item active" data-view="chat" id="navChatBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>المحادثة الذكية</span>
+        </button>
+        <button class="nav-item" data-view="studio" id="navStudioBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="15" height="16" rx="2"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+          <span>استوديو الفيديو</span>
+        </button>
+        <button class="nav-item" data-view="settings" id="navSettingsBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>الإعدادات والخصوصية</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <div class="connection-status" id="railStatusBox">
+          <span class="status-dot" id="railStatusDot"></span>
+          <span id="railStatusText">بانتظار مفتاح API مجاني</span>
+        </div>
+        <div class="rail-utility-row">
+          <button class="icon-btn" id="themeToggleBtn" type="button" title="تغيير المظهر">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="themeLabel">المظهر</span>
+          </button>
+          <button class="icon-btn hidden" id="manualLockBtn" type="button" title="قفل التطبيق الآن">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>قفل</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <!-- ==================== VIEW 1: CHAT ==================== -->
+      <section class="view-panel active" id="view-chat" aria-label="المحادثة الذكية">
+        <header class="panel-header">
+          <div class="header-start">
+            <img class="mobile-brand-logo" src="./assets/icon-192.png" alt="رفيقي" />
+            <div style="min-width:0">
+              <h1 class="panel-title" id="chatHeaderTitle">محادثة جديدة</h1>
+              <div class="panel-subtitle" id="chatHeaderSub">محفوظة محلياً على جهازك فقط</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" id="openThreadsBtn" type="button" title="المحادثات المحفوظة" aria-label="المحادثات المحفوظة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+            </button>
+            <button class="icon-btn primary" id="newChatBtn" type="button" title="محادثة جديدة" aria-label="محادثة جديدة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="chat-layout">
+          <div class="chat-scroll" id="chatScroll">
+            <div class="chat-inner" id="chatMessages"></div>
+          </div>
+
+          <div class="composer-wrap">
+            <div class="composer-box">
+              <div class="attach-preview hidden" id="attachPreview">
+                <img id="attachPreviewImg" src="" alt="معاينة الصورة المرفقة" />
+                <div class="attach-meta" id="attachPreviewName">صورة مرفقة</div>
+                <button class="icon-btn danger" id="removeAttachBtn" type="button" aria-label="حذف الصورة">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <div class="composer-row">
+                <input type="file" id="chatImageInput" accept="image/*" class="hidden" />
+                <button class="composer-btn" id="attachImageBtn" type="button" title="إرفاق صورة" aria-label="إرفاق صورة">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                </button>
+                <button class="composer-btn" id="voiceInputBtn" type="button" title="تحدث بالصوت" aria-label="تحدث بالصوت">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                </button>
+                <textarea class="composer-input" id="chatInput" rows="1" placeholder="اسأل رفيقي أي حاجة..."></textarea>
+                <button class="composer-btn send" id="sendChatBtn" type="button" title="إرسال" aria-label="إرسال">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: VIDEO STUDIO ==================== -->
+      <section class="view-panel" id="view-studio" aria-label="استوديو الفيديو المجاني">
+        <header class="panel-header">
+          <div class="header-start">
+            <img class="mobile-brand-logo" src="./assets/icon-192.png" alt="رفيقي" />
+            <div style="min-width:0">
+              <h1 class="panel-title">استوديو الفيديو المجاني</h1>
+              <div class="panel-subtitle">مونتاج آلي مجاني على جهازك</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" id="headerExportBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>تصدير الفيديو</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="studio-scroll">
+          <div class="studio-grid">
+            <!-- Controls Column -->
+            <div class="studio-controls">
+              <!-- Script Generator Card -->
+              <div class="card">
+                <div class="card-title-row">
+                  <h2 class="card-title">1. فكرة الفيديو والسكريبت</h2>
+                </div>
+                <div class="ai-gen-row">
+                  <input class="input" id="videoTopicInput" type="text" placeholder="اكتب موضوع الفيديو: مثلاً 3 عادات تغيّر يومك" />
+                  <button class="btn btn-primary" id="generateScriptBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64"/></svg>
+                    <span>ولّد مشاهد</span>
+                  </button>
+                </div>
+                <div class="template-chips">
+                  <button class="chip" type="button" data-template="productivity">قالب جاهز: 3 نصائح للإنتاجية</button>
+                  <button class="chip" type="button" data-template="space">قالب جاهز: حقائق مذهلة عن الفضاء</button>
+                  <button class="chip" type="button" data-template="motivation">قالب جاهز: قصة بداية صغيرة</button>
+                </div>
+                <div class="field-hint">تقدر تولّد المشاهد بالذكاء الاصطناعي (لو ضايف مفتاح API)، أو تستخدم القوالب الجاهزة وتعدّلها براحتك مجاناً بدون أي إنترنت.</div>
+              </div>
+
+              <!-- Scenes Editor Card -->
+              <div class="card">
+                <div class="card-title-row">
+                  <h2 class="card-title">2. المشاهد والصور</h2>
+                  <button class="btn btn-secondary btn-sm" id="addSceneBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>إضافة مشهد</span>
+                  </button>
+                </div>
+                <div class="scenes-list" id="scenesList"></div>
+              </div>
+
+              <!-- Style & Audio Settings Card -->
+              <div class="card">
+                <h2 class="card-title">3. الشكل والصوت والموسيقى</h2>
+                <div class="options-two-col">
+                  <div class="field">
+                    <span class="field-label">مقاس الفيديو</span>
+                    <div class="segmented" id="aspectToggle">
+                      <button type="button" data-aspect="9:16" class="active">9:16 ريلز</button>
+                      <button type="button" data-aspect="16:9">16:9 يوتيوب</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <span class="field-label">ستايل الكتابة</span>
+                    <select class="select" id="captionStyleSelect">
+                      <option value="classic">كلاسيك (شريط شفاف أنيق)</option>
+                      <option value="modern">عصري (عنوان بارز + نص)</option>
+                      <option value="cinematic">سينمائي (تدرج سفلي هادئ)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <span class="field-label">موسيقى خلفية مجانية</span>
+                    <select class="select" id="musicModeSelect">
+                      <option value="calm">هادئة وتأملية (مدمجة)</option>
+                      <option value="upbeat">حماسية خفيفة (مدمجة)</option>
+                      <option value="none">بدون موسيقى</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <span class="field-label">اسم قناتك / علامة مائية (اختياري)</span>
+                    <input class="input" id="watermarkInput" type="text" placeholder="مثلاً: @mychannel" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span class="field-label">تعليق صوتي (Voiceover) داخل الفيديو</span>
+                  <div class="voiceover-bar">
+                    <input type="file" id="voiceoverFileInput" accept="audio/*" class="hidden" />
+                    <button class="btn btn-secondary btn-sm" id="uploadVoiceoverBtn" type="button">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      <span>رفع ملف صوت</span>
+                    </button>
+                    <button class="btn btn-secondary btn-sm" id="recordVoiceoverBtn" type="button">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                      <span id="recordVoiceLabel">سجّل بصوتك</span>
+                    </button>
+                    <button class="btn btn-ghost btn-sm hidden" id="clearVoiceoverBtn" type="button">إزالة الصوت</button>
+                    <span class="field-hint" id="voiceoverStatus" style="margin-right:auto">بدون صوت مسجّل</span>
+                  </div>
+                  <label class="field-hint" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px">
+                    <input type="checkbox" id="ttsPreviewCheck" />
+                    <span>اقرأ النص آلياً بصوت المتصفح أثناء المعاينة فقط</span>
+                  </label>
+                </div>
+
+                <div class="field">
+                  <span class="field-label">
+                    <span>مستوى الموسيقى</span>
+                    <span id="musicVolVal">28%</span>
+                  </span>
+                  <input type="range" class="range-input" id="musicVolSlider" min="0" max="80" value="28" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Preview Column -->
+            <div class="studio-preview-col">
+              <div class="card">
+                <div class="card-title-row">
+                  <h2 class="card-title">معاينة مباشرة</h2>
+                  <span class="field-hint" id="totalDurationLabel">المدة: 12.0 ثانية</span>
+                </div>
+                <div class="preview-stage">
+                  <canvas id="videoCanvas" width="720" height="1280"></canvas>
+                </div>
+                <div class="player-controls">
+                  <input type="range" class="range-input" id="videoScrubber" min="0" max="1000" value="0" aria-label="تقديم وتأخير الفيديو" />
+                  <div class="player-buttons">
+                    <button class="btn btn-primary btn-sm" id="playPreviewBtn" type="button">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                      <span id="playPreviewLabel">تشغيل</span>
+                    </button>
+                    <button class="btn btn-secondary btn-sm" id="restartPreviewBtn" type="button" title="من البداية">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    </button>
+                    <span class="time-readout" id="timeReadout">00:00 / 00:12</span>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary" id="exportVideoBtn" type="button" style="width:100%">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>تصدير وتحميل الفيديو مجاناً</span>
+                </button>
+
+                <div class="export-progress-wrap hidden" id="exportProgressWrap">
+                  <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700">
+                    <span id="exportProgressLabel">جاري تجهيز الفيديو...</span>
+                    <span id="exportProgressPct">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="exportProgressFill"></div>
+                  </div>
+                  <button class="btn btn-danger btn-sm" id="cancelExportBtn" type="button" style="align-self:flex-start">إلغاء التصدير</button>
+                </div>
+
+                <div class="export-result hidden" id="exportResult">
+                  <div style="font-size:0.86rem;font-weight:800;color:var(--success)">الفيديو جاهز للتحميل!</div>
+                  <video id="exportedVideoPreview" controls playsinline></video>
+                  <a class="btn btn-primary btn-sm" id="downloadVideoLink" download="rafeeqi-video.webm" href="#">تحميل الفيديو على جهازك</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: SETTINGS ==================== -->
+      <section class="view-panel" id="view-settings" aria-label="الإعدادات والخصوصية">
+        <header class="panel-header">
+          <div class="header-start">
+            <img class="mobile-brand-logo" src="./assets/icon-192.png" alt="رفيقي" />
+            <div style="min-width:0">
+              <h1 class="panel-title">الإعدادات والخصوصية</h1>
+              <div class="panel-subtitle">مفتاحك ومحادثاتك بتتحفظ في جهازك فقط</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" id="mobileThemeBtn" type="button" aria-label="تغيير المظهر">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="settings-scroll">
+          <div class="settings-inner">
+            <!-- API Config Card -->
+            <div class="card">
+              <h2 class="card-title">ربط الذكاء الاصطناعي (مفتاحك المجاني)</h2>
+              <div class="field">
+                <label class="field-label" for="providerSelect">اختر المنصة</label>
+                <select class="select" id="providerSelect">
+                  <option value="gemini">Google Gemini (باقة مجانية + يفهم الصور)</option>
+                  <option value="groq">Groq (سريع جداً + باقة مجانية)</option>
+                  <option value="openrouter">OpenRouter (موديلات مجانية متعددة)</option>
+                  <option value="custom">مخصص / Ollama على كمبيوترك</option>
+                </select>
+              </div>
+
+              <div class="field hidden" id="customUrlField">
+                <label class="field-label" for="customBaseUrlInput">رابط السيرفر (OpenAI-Compatible)</label>
+                <input class="input ltr-input" id="customBaseUrlInput" type="url" placeholder="http://localhost:11434/v1/chat/completions" />
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="modelInput">اسم الموديل</label>
+                <input class="input ltr-input" id="modelInput" type="text" placeholder="gemini-2.5-flash" />
+                <span class="field-hint" id="modelHint"></span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="apiKeyInput">مفتاح API الخاص بك</label>
+                <div class="key-input-wrap">
+                  <input class="input ltr-input" id="apiKeyInput" type="password" placeholder="الصق المفتاح هنا..." autocomplete="off" />
+                  <button class="btn btn-secondary btn-sm" id="toggleKeyVisBtn" type="button">إظهار</button>
+                </div>
+                <span class="field-hint">بيتحفظ في متصفح جهازك فقط (localStorage) ومش بيتبعت لأي سيرفر وسيط.</span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="systemPromptInput">شخصية وأسلوب رفيقي</label>
+                <textarea class="textarea" id="systemPromptInput" rows="3"></textarea>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-primary" id="saveSettingsBtn" type="button">حفظ الإعدادات</button>
+                <button class="btn btn-secondary" id="testConnectionBtn" type="button">اختبر الاتصال</button>
+              </div>
+              <div class="status-box hidden" id="connectionTestResult"></div>
+            </div>
+
+            <!-- Privacy & PIN Lock -->
+            <div class="card">
+              <h2 class="card-title">قفل الخصوصية (رقم سري)</h2>
+              <div class="field-hint" id="pinStatusText">غير مفعّل حالياً. تقدر تحط رقم سري (4-6 أرقام) عشان محدش يفتح محادثاتك من موبايلك.</div>
+              <div class="pin-row">
+                <input class="input ltr-input" id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="مثال: 1234" style="max-width:160px" />
+                <button class="btn btn-secondary btn-sm" id="setPinBtn" type="button">تفعيل / تغيير الرقم</button>
+                <button class="btn btn-danger btn-sm hidden" id="removePinBtn" type="button">إلغاء القفل</button>
+              </div>
+            </div>
+
+            <!-- Backup & Data Management -->
+            <div class="card">
+              <h2 class="card-title">نسخة احتياطية وإدارة بياناتك</h2>
+              <div class="backup-row">
+                <button class="btn btn-secondary btn-sm" id="exportDataBtn" type="button">تصدير محادثاتك (JSON)</button>
+                <input type="file" id="importDataInput" accept="application/json" class="hidden" />
+                <button class="btn btn-secondary btn-sm" id="importDataBtn" type="button">استيراد نسخة احتياطية</button>
+                <button class="btn btn-danger btn-sm" id="clearAllDataBtn" type="button">مسح كل البيانات</button>
+              </div>
+            </div>
+
+            <!-- Free Key & Mobile Install Guide -->
+            <div class="card">
+              <h2 class="card-title">دليل سريع: مفتاح مجاني وتثبيت على الموبايل</h2>
+              <div class="guide-accordion">
+                <details open>
+                  <summary>إزاي تاخد مفتاح Google Gemini مجاني في دقيقة؟</summary>
+                  <div class="guide-body">
+                    <ol>
+                      <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> وسجل بحساب جوجل.</li>
+                      <li>اضغط <strong>Create API key</strong> وانسخ المفتاح.</li>
+                      <li>الصقه فوق في خانة "مفتاح API"، واضغط "حفظ الإعدادات" ثم "اختبر الاتصال".</li>
+                    </ol>
+                  </div>
+                </details>
+                <details>
+                  <summary>بدائل مجانية تانية (Groq و OpenRouter)</summary>
+                  <div class="guide-body">
+                    <ol>
+                      <li><strong>Groq:</strong> من <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> (سريع جداً وممتاز في الدردشة والكتابة).</li>
+                      <li><strong>OpenRouter:</strong> من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a> واختر موديل ينتهي بـ <code>:free</code>.</li>
+                    </ol>
+                  </div>
+                </details>
+                <details>
+                  <summary>إزاي تثبّت "رفيقي" على موبايلك كأنه تطبيق حقيقي؟</summary>
+                  <div class="guide-body">
+                    <p style="margin:0 0 6px">ارفع مجلد البرنامج على أي استضافة مجانية زي <strong>GitHub Pages</strong> أو <strong>Netlify Drop</strong> عشان يفتح برابط HTTPS، وبعدين:</p>
+                    <ol>
+                      <li><strong>أندرويد (Chrome):</strong> اضغط على الثلاث نقاط ⋮ فوق ← <strong>إضافة إلى الشاشة الرئيسية / تثبيت التطبيق</strong>.</li>
+                      <li><strong>آيفون (Safari):</strong> اضغط زر المشاركة ← <strong>Add to Home Screen</strong>.</li>
+                    </ol>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل على الموبايل">
+      <button class="bottom-nav-btn active" data-view="chat" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>المحادثة</span>
+      </button>
+      <button class="bottom-nav-btn" data-view="studio" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="15" height="16" rx="2"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+        <span>الفيديو</span>
+      </button>
+      <button class="bottom-nav-btn" data-view="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Threads Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="threads-drawer" id="threadsDrawer" aria-label="سجل المحادثات">
+    <div class="drawer-head">
+      <h3>محادثاتك المحفوظة</h3>
+      <button class="icon-btn" id="closeThreadsBtn" type="button" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <button class="btn btn-primary btn-sm" id="drawerNewChatBtn" type="button">+ محادثة جديدة</button>
+    <div class="threads-list" id="threadsList"></div>
+  </aside>
+
+  <!-- PIN Lock Screen -->
+  <div class="lock-screen hidden" id="lockScreen" role="dialog" aria-modal="true" aria-label="قفل التطبيق">
+    <div class="lock-card">
+      <img src="./assets/icon-192.png" alt="رفيقي" />
+      <h2>رفيقي مقفول</h2>
+      <p>أدخل الرقم السري الخاص بك للمتابعة</p>
+      <input class="input lock-pin-input" id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+      <button class="btn btn-primary" id="unlockBtn" type="button" style="width:100%">فتح التطبيق</button>
+      <div class="lock-error" id="lockError"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
