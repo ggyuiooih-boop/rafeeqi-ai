@@ -20,8 +20,8 @@
   const PROVIDER_DEFAULTS = {
     gemini: {
       label: 'Google Gemini',
-      model: 'gemini-2.5-flash',
-      hint: 'مقترح: gemini-2.5-flash (مجاني ضمن الباقة المجانية ويدعم الصور).',
+      model: 'gemini-3.5-flash-lite',
+      hint: 'مقترح: gemini-3.5-flash-lite (مجاني ضمن الباقة المجانية ويدعم الصور).',
       needsKey: true
     },
     groq: {
@@ -463,7 +463,7 @@
     const sys = systemPrompt || cfg.systemPrompt || DEFAULT_SYSTEM_PROMPT;
 
     if (cfg.provider === 'gemini') {
-      const model = encodeURIComponent(cfg.model || 'gemini-2.5-flash');
+      const model = encodeURIComponent(cfg.model || 'gemini-3.5-flash-lite');
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const contents = messages.map((m) => {
         const parts = [];
