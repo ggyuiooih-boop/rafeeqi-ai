@@ -143,8 +143,17 @@
                 <div class="card-title-row">
                   <h2 class="card-title">1. فكرة الفيديو والسكريبت</h2>
                 </div>
+                <div class="field">
+                  <label class="field-label" for="videoLengthSelect">مدة الفيديو المطلوبة</label>
+                  <select class="select" id="videoLengthSelect">
+                    <option value="short">قصير (30–45 ثانية) — ريلز / شورتس</option>
+                    <option value="medium">متوسط (2–3 دقائق) — يوتيوب 16:9</option>
+                    <option value="long">طويل (5–6 دقائق) — يوتيوب 16:9</option>
+                    <option value="monetize">طويل للربح (8–10 دقائق) — يوتيوب 16:9</option>
+                  </select>
+                </div>
                 <div class="ai-gen-row">
-                  <input class="input" id="videoTopicInput" type="text" placeholder="اكتب موضوع الفيديو: مثلاً 3 عادات تغيّر يومك" />
+                  <input class="input" id="videoTopicInput" type="text" placeholder="اكتب موضوع الفيديو: مثلاً أسرار النجاح المالي" />
                   <button class="btn btn-primary" id="generateScriptBtn" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64"/></svg>
                     <span>ولّد مشاهد</span>
@@ -155,7 +164,17 @@
                   <button class="chip" type="button" data-template="space">قالب جاهز: حقائق مذهلة عن الفضاء</button>
                   <button class="chip" type="button" data-template="motivation">قالب جاهز: قصة بداية صغيرة</button>
                 </div>
-                <div class="field-hint">تقدر تولّد المشاهد بالذكاء الاصطناعي (لو ضايف مفتاح API)، أو تستخدم القوالب الجاهزة وتعدّلها براحتك مجاناً بدون أي إنترنت.</div>
+                <div class="field-hint">للربح من يوتيوب: اختار <strong>8–10 دقائق</strong> (يفتح إعلانات منتصف الفيديو)، وأضف <strong>صور متنوعة + صوتك الحقيقي</strong> عشان الفيديو يقدّم قيمة أصلية وميتصنّفش محتوى متكرر.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-secondary btn-sm" id="generateYtSeoBtn" type="button">جهّز عنوان ووصف وفصول يوتيوب</button>
+                </div>
+                <div class="hidden" id="youtubePackBox" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <strong style="font-size:0.86rem">باقة النشر ليوتيوب (SEO + فصول)</strong>
+                    <button class="btn btn-primary btn-sm" id="copyYtPackBtn" type="button">نسخ الكل</button>
+                  </div>
+                  <textarea class="textarea" id="youtubePackText" rows="7" readonly style="font-size:0.82rem;background:var(--bg-elevated)"></textarea>
+                </div>
               </div>
 
               <!-- Scenes Editor Card -->

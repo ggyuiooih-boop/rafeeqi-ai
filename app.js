@@ -997,6 +997,72 @@
     return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
   }
 
+  const VIDEO_LENGTH_PRESETS = {
+    short: {
+      label: 'قصير (30–45 ثانية)',
+      aspect: '9:16',
+      batches: 1,
+      perBatch: 5,
+      minDur: 4,
+      maxDur: 8,
+      defaultDur: 6,
+      words: '12–22 كلمة'
+    },
+    medium: {
+      label: 'متوسط (2–3 دقائق)',
+      aspect: '16:9',
+      batches: 1,
+      perBatch: 12,
+      minDur: 10,
+      maxDur: 16,
+      defaultDur: 13,
+      words: '24–36 كلمة'
+    },
+    long: {
+      label: 'طويل (5–6 دقائق)',
+      aspect: '16:9',
+      batches: 2,
+      perBatch: 11,
+      minDur: 13,
+      maxDur: 18,
+      defaultDur: 15,
+      words: '28–42 كلمة'
+    },
+    monetize: {
+      label: 'طويل للربح (8–10 دقائق)',
+      aspect: '16:9',
+      batches: 3,
+      perBatch: 12,
+      minDur: 13,
+      maxDur: 18,
+      defaultDur: 15,
+      words: '30–44 كلمة'
+    }
+  };
+
+  function formatDurationLabel(sec) {
+    if (sec >= 60) {
+      const m = Math.floor(sec / 60);
+      const r = Math.round(sec % 60);
+      return `المدة: ${m}:${String(r).padStart(2, '0')} دقيقة (${studioState.scenes.length} مشهد)`;
+    }
+    return `المدة: ${sec.toFixed(1)} ثانية (${studioState.scenes.length} مشهد)`;
+  }
+
+  function buildChaptersText() {
+    let cursor = 0;
+    const lines = [];
+    const step = Math.max(1, Math.ceil(studioState.scenes.length / 10));
+    studioState.scenes.forEach((sc, idx) => {
+      if (idx === 0 || idx % step === 0) {
+        const title = (sc.title || `الفصل ${idx + 1}`).trim();
+        lines.push(`${formatSec(cursor)} ${title}`);
+      }
+      cursor += Math.max(2, Number(sc.duration) || 4);
+    });
+    return lines.join('\n');
+  }
+
   function sendTextToStudio(rawText) {
     const cleaned = rawText
       .replace(/```[\s\S]*?```/g, '')
@@ -1006,7 +1072,7 @@
       .split(/\n+/)
       .map((l) => l.replace(/^[-•\d.)]+\s*/, '').trim())
       .filter((l) => l.length > 10)
-      .slice(0, 6);
+      .slice(0, 40);
 
     if (!lines.length) {
       showToast('النص قصير جداً لتحويله لمشاهد');
@@ -1016,8 +1082,8 @@
     studioState.scenes = lines.map((line, idx) => ({
       id: uid(),
       title: `مشهد ${idx + 1}`,
-      text: line.slice(0, 170),
-      duration: Math.min(7, Math.max(3.5, Math.round(line.length / 22))),
+      text: line.slice(0, 280),
+      duration: Math.min(20, Math.max(4, Math.round(line.length / 18))),
       palette: PALETTES[idx % PALETTES.length].id,
       imageDataUrl: null
     }));
@@ -1025,7 +1091,7 @@
     saveStudio();
     renderStudioUI();
     switchView('studio');
-    showToast('تم تحويل الرد إلى مشاهد فيديو!');
+    showToast(`تم تحويل الرد إلى ${studioState.scenes.length} مشهد!`);
   }
 
   async function generateVideoScriptWithAI() {
@@ -1036,64 +1102,141 @@
       return;
     }
 
+    const presetKey = $('videoLengthSelect')?.value || 'short';
+    const preset = VIDEO_LENGTH_PRESETS[presetKey] || VIDEO_LENGTH_PRESETS.short;
+
+    // Automatically match YouTube 16:9 for medium/long/monetize videos
+    studioState.aspect = preset.aspect;
+
     const prov = PROVIDER_DEFAULTS[settings.provider] || PROVIDER_DEFAULTS.gemini;
     if (prov.needsKey && !settings.apiKey.trim()) {
-      // Friendly offline smart fallback: build a crisp editable structure right away
       studioState.topic = topic;
-      studioState.scenes = [
-        { id: uid(), title: topic.slice(0, 26), text: `النهاردة هنتكلم بسرعة عن ${topic} بطريقة بسيطة ومفيدة.`, duration: 4, palette: 'teal', imageDataUrl: null },
-        { id: uid(), title: 'أول نقطة مهمة', text: `أهم حاجة تعرفها في ${topic} هي إنك تبدأ بخطوة صغيرة وواضحة.`, duration: 4.5, palette: 'amber', imageDataUrl: null },
-        { id: uid(), title: 'النصيحة الذهبية', text: 'الاستمرار كل يوم والتجربة العملية هما اللي بيعملوا الفرق الحقيقي.', duration: 4.5, palette: 'forest', imageDataUrl: null },
-        { id: uid(), title: 'شارِك الفكرة', text: 'لو الفيديو فادك، احفظه عندك وجرّب تطبق خطوة واحدة النهاردة!', duration: 4, palette: 'slate', imageDataUrl: null }
-      ];
+      const totalOffline = Math.min(12, preset.perBatch);
+      studioState.scenes = Array.from({ length: totalOffline }, (_, idx) => ({
+        id: uid(),
+        title: idx === 0 ? topic.slice(0, 28) : idx === totalOffline - 1 ? 'الخلاصة والخطوة الجاية' : `النقطة ${idx}`,
+        text: idx === 0
+          ? `أهلاً بيكم! النهاردة هنتكلم بالتفصيل عن ${topic} بطريقة عملية ومبسطة تساعدك تفهم الصورة الكاملة.`
+          : `هنا اكتب شرح النقطة رقم ${idx} عن ${topic}، وضيف مثال حقيقي أو صورة مختلفة عشان الفيديو يكون مشوّق ومناسب للربح على يوتيوب.`,
+        duration: preset.defaultDur,
+        palette: PALETTES[idx % PALETTES.length].id,
+        imageDataUrl: null
+      }));
       playTime = 0;
       saveStudio();
       renderStudioUI();
-      showToast('تم تجهيز مشاهد مبدئية (أضف مفتاح API لتوليد سكريبت ذكي كامل)');
+      showToast('تم تجهيز هيكل مبدئي (أضف مفتاح API لتوليد سكريبت كامل)');
       return;
     }
 
     const btn = $('generateScriptBtn');
     const orig = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = 'جاري الكتابة...';
 
     try {
-      const prompt = `اكتب سكريبت فيديو قصير بالعربية (4 أو 5 مشاهد فقط) عن الموضوع التالي: "${topic}".
-أرجع النتيجة بصيغة JSON ARRAY فقط بدون أي كلام إضافي أو علامات ماركداون. كل عنصر يحتوي على:
-- "title": عنوان قصير جداً (2-4 كلمات)
-- "text": جملة تعليق جذابة وواضحة (12-22 كلمة)
-- "duration": رقم من 3.5 إلى 6
+      const allScenes = [];
+      for (let b = 0; b < preset.batches; b++) {
+        btn.textContent = preset.batches > 1
+          ? `جاري الكتابة (${b + 1}/${preset.batches})...`
+          : 'جاري الكتابة...';
+
+        const isFirst = b === 0;
+        const isLast = b === preset.batches - 1;
+        const prevTitles = allScenes.map((s, i) => `${i + 1}. ${s.title}`).join(' | ');
+        const partRole = preset.batches === 1
+          ? 'الفيديو الكامل (بداية مشوقة ← محتوى مرتب وقوي ← خلاصة وخاتمة تشجع على الاشتراك).'
+          : isFirst
+            ? 'الجزء الأول (مقدمة مشوّقة Hook ثم بداية المحاور الأساسية بدون إنهاء الفيديو).'
+            : isLast
+              ? `الجزء الأخير (استكمال طبيعي بعد المحاور السابقة: ${prevTitles}. أضف أمثلة عميقة ثم خلاصة وخاتمة قوية ودعوة للتفاعل والاشتراك).`
+              : `الجزء الأوسط رقم ${b + 1} (استكمال طبيعي بدون تكرار بعد المحاور السابقة: ${prevTitles}. قدّم معلومات جديدة ومثيرة تحافظ على تركيز المشاهد).`;
+
+        const prompt = `اكتب سكريبت فيديو يوتيوب أصلي وعالي الجودة بالعربية (مناسب لتحقيق الربح بدون محتوى متكرر أو حشو) عن الموضوع التالي: "${topic}".
+هذا هو: ${partRole}
+اكتب EXACTLY ${preset.perBatch} مشاهد مختلفة تماماً ومشوقة.
+أرجع النتيجة بصيغة JSON ARRAY فقط بدون أي نص خارج المصفوفة أو علامات ماركداون. كل عنصر يحتوي على:
+- "title": عنوان قصير وجذاب (2-5 كلمات)
+- "text": تعليق صوتي غني وواضح وممتع (${preset.words})
+- "duration": رقم بالثواني من ${preset.minDur} إلى ${preset.maxDur}
 - "palette": واحدة من ("teal","amber","slate","forest","terracotta")`;
 
-      const raw = await callAI([{ role: 'user', content: prompt }], {
-        systemPrompt: 'أنت كاتب سكريبتات فيديو قصيرة محترف. تُرجع دائماً JSON Array صالح فقط.',
-        temperature: 0.65
-      });
+        const raw = await callAI([{ role: 'user', content: prompt }], {
+          systemPrompt: 'أنت كاتب سكريبتات يوتيوب محترف متخصص في زيادة مدة المشاهدة (Retention) والمحتوى الأصلي المناسب للربح. تُرجع دائماً JSON Array صالح فقط.',
+          temperature: 0.7
+        });
 
-      const jsonMatch = raw.match(/\[[\s\S]*\]/);
-      if (!jsonMatch) throw new Error('لم يرجع الموديل قائمة مشاهد صالحة.');
-      const parsed = JSON.parse(jsonMatch[0]);
-      if (!Array.isArray(parsed) || !parsed.length) throw new Error('قائمة المشاهد فارغة.');
+        const jsonMatch = raw.match(/\[[\s\S]*\]/);
+        if (!jsonMatch) throw new Error(`لم يرجع الموديل قائمة مشاهد صالحة في الجزء ${b + 1}.`);
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('قائمة المشاهد فارغة.');
+
+        parsed.slice(0, preset.perBatch).forEach((item) => {
+          const idx = allScenes.length;
+          allScenes.push({
+            id: uid(),
+            title: String(item.title || `مشهد ${idx + 1}`).slice(0, 48),
+            text: String(item.text || '').slice(0, 320),
+            duration: Math.min(30, Math.max(3, Number(item.duration) || preset.defaultDur)),
+            palette: PALETTES.some((p) => p.id === item.palette) ? item.palette : PALETTES[idx % PALETTES.length].id,
+            imageDataUrl: null
+          });
+        });
+      }
 
       studioState.topic = topic;
-      studioState.scenes = parsed.slice(0, 7).map((item, idx) => ({
-        id: uid(),
-        title: String(item.title || `مشهد ${idx + 1}`).slice(0, 40),
-        text: String(item.text || '').slice(0, 200),
-        duration: Math.min(8, Math.max(2.5, Number(item.duration) || 4.5)),
-        palette: PALETTES.some((p) => p.id === item.palette) ? item.palette : PALETTES[idx % PALETTES.length].id,
-        imageDataUrl: null
-      }));
+      studioState.scenes = allScenes;
       playTime = 0;
       saveStudio();
       renderStudioUI();
-      showToast('تم توليد مشاهد الفيديو بالذكاء الاصطناعي!');
+      showToast(`تم توليد ${allScenes.length} مشهد (${formatSec(getTotalDuration())} دقيقة)!`);
     } catch (err) {
-      showToast('تعذر توليد السكريبت: ' + err.message, 4000);
+      showToast('تعذر توليد السكريبت: ' + err.message, 4500);
     } finally {
       btn.disabled = false;
       btn.innerHTML = orig;
+    }
+  }
+
+  async function generateYouTubeSeoPack() {
+    const topic = $('videoTopicInput').value.trim() || studioState.topic || 'موضوع الفيديو';
+    const chapters = buildChaptersText();
+    const box = $('youtubePackBox');
+    const ta = $('youtubePackText');
+    const btn = $('generateYtSeoBtn');
+    const orig = btn.textContent;
+
+    const prov = PROVIDER_DEFAULTS[settings.provider] || PROVIDER_DEFAULTS.gemini;
+    if (prov.needsKey && !settings.apiKey.trim()) {
+      ta.value = `العنوان المقترح:\n${topic} — الدليل الكامل خطوة بخطوة\n\nالوصف:\nفي الفيديو ده هنشرح بالتفصيل ${topic} بأسلوب بسيط وعملي.\n\nالفصول:\n${chapters}\n\nالوسوم:\n${topic}, شرح, يوتيوب, تعليم`;
+      box.classList.remove('hidden');
+      showToast('تم تجهيز باقة نشر مبدئية مع فصول الفيديو');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جاري تجهيز العنوان والوصف...';
+    try {
+      const outline = studioState.scenes.slice(0, 12).map((s) => s.title).join(' - ');
+      const prompt = `جهّز باقة نشر يوتيوب احترافية ومتوافقة مع SEO بالعربية لفيديو مدته ${formatSec(getTotalDuration())} عن: "${topic}".
+عناوين بعض المشاهد: ${outline}.
+اكتب فقط:
+1) 3 عناوين جذابة قابلة للنقر (بدون تضليل).
+2) وصف يوتيوب منسق (سطرين تشويق + ملخص الفائدة).
+3) 10 كلمات مفتاحية (Tags) مفصولة بفاصلة.
+4) فكرة بسيطة وجذابة للصورة المصغرة (Thumbnail).`;
+
+      const reply = await callAI([{ role: 'user', content: prompt }], {
+        systemPrompt: 'أنت خبير SEO ونمو قنوات يوتيوب عربية. إجاباتك مباشرة ومختصرة ومنظمة.',
+        temperature: 0.6
+      });
+      ta.value = `${reply.trim()}\n\n--- فصول الفيديو (Chapters) ---\n${chapters}`;
+      box.classList.remove('hidden');
+      showToast('باقة النشر جاهزة للنسخ!');
+    } catch (err) {
+      showToast('تعذّر التوليد: ' + err.message, 4000);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
     }
   }
 
@@ -1138,7 +1281,7 @@
     }
 
     const total = getTotalDuration();
-    $('totalDurationLabel').textContent = `المدة: ${total.toFixed(1)} ثانية`;
+    $('totalDurationLabel').textContent = formatDurationLabel(total);
     $('timeReadout').textContent = `${formatSec(playTime)} / ${formatSec(total)}`;
 
     const list = $('scenesList');
@@ -1182,7 +1325,7 @@
               </div>
               <label class="dur-inline">
                 <span>المدة</span>
-                <input class="input" type="number" min="2" max="12" step="0.5" data-role="dur" value="${scene.duration}" style="padding:4px 8px;font-size:0.8rem" />
+                <input class="input" type="number" min="2" max="30" step="0.5" data-role="dur" value="${scene.duration}" style="padding:4px 8px;font-size:0.8rem" />
                 <span>ث</span>
               </label>
             </div>
@@ -1247,10 +1390,10 @@
         renderCanvasFrame(playTime);
       });
       card.querySelector('[data-role="dur"]').addEventListener('change', (e) => {
-        const v = Math.min(12, Math.max(2, Number(e.target.value) || 4));
+        const v = Math.min(30, Math.max(2, Number(e.target.value) || 4));
         scene.duration = v;
         e.target.value = v;
-        $('totalDurationLabel').textContent = `المدة: ${getTotalDuration().toFixed(1)} ثانية`;
+        $('totalDurationLabel').textContent = formatDurationLabel(getTotalDuration());
         $('timeReadout').textContent = `${formatSec(playTime)} / ${formatSec(getTotalDuration())}`;
         saveStudio();
         renderCanvasFrame(playTime);
@@ -1447,7 +1590,7 @@
     const bodyFont = `600 ${bodySize}px Cairo, 'IBM Plex Sans Arabic', sans-serif`;
 
     ctx.font = bodyFont;
-    const bodyLines = wrapArabicText(ctx, scene.text, maxTextW - 36).slice(0, 5);
+    const bodyLines = wrapArabicText(ctx, scene.text, maxTextW - 36).slice(0, 6);
     const bodyLH = bodySize * 1.52;
 
     const hasTitle = Boolean(scene.title && scene.title.trim());
@@ -1557,24 +1700,37 @@
       drawSceneVisual(ctx, w, h, cur.scene, cur.index, cur.progress, clampedT, 1);
     }
 
-    // Subtle segmented progress bar at top (Reels/Stories feel)
+    // Clean progress bar at top: segmented for short reels, continuous for long YouTube videos
     const count = studioState.scenes.length;
     const topPad = h > w ? 44 : 26;
     const sidePad = 36;
-    const gap = 8;
-    const segW = (w - sidePad * 2 - gap * (count - 1)) / count;
-    for (let i = 0; i < count; i++) {
-      const sx = w - sidePad - (i + 1) * segW - i * gap; // RTL right-to-left
+    if (count > 10) {
+      const barW = w - sidePad * 2;
+      const ratio = total > 0 ? clampedT / total : 0;
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      roundRectPath(ctx, sx, topPad, segW, 5, 3);
+      roundRectPath(ctx, sidePad, topPad, barW, 5, 3);
       ctx.fill();
-      let fillRatio = 0;
-      if (i < cur.index) fillRatio = 1;
-      else if (i === cur.index) fillRatio = cur.progress;
-      if (fillRatio > 0) {
+      if (ratio > 0) {
         ctx.fillStyle = '#ffffff';
-        roundRectPath(ctx, sx + segW * (1 - fillRatio), topPad, segW * fillRatio, 5, 3);
+        roundRectPath(ctx, sidePad + barW * (1 - ratio), topPad, barW * ratio, 5, 3);
         ctx.fill();
+      }
+    } else {
+      const gap = 8;
+      const segW = (w - sidePad * 2 - gap * (count - 1)) / count;
+      for (let i = 0; i < count; i++) {
+        const sx = w - sidePad - (i + 1) * segW - i * gap; // RTL right-to-left
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        roundRectPath(ctx, sx, topPad, segW, 5, 3);
+        ctx.fill();
+        let fillRatio = 0;
+        if (i < cur.index) fillRatio = 1;
+        else if (i === cur.index) fillRatio = cur.progress;
+        if (fillRatio > 0) {
+          ctx.fillStyle = '#ffffff';
+          roundRectPath(ctx, sx + segW * (1 - fillRatio), topPad, segW * fillRatio, 5, 3);
+          ctx.fill();
+        }
       }
     }
 
@@ -1787,7 +1943,15 @@
     $('headerExportBtn').disabled = true;
     $('exportProgressFill').style.width = '0%';
     $('exportProgressPct').textContent = '0%';
-    $('exportProgressLabel').textContent = 'جاري تسجيل الفيديو...';
+    $('exportProgressLabel').textContent = total >= 120
+      ? 'جاري تسجيل فيديو طويل... خلي الشاشة مفتوحة'
+      : 'جاري تسجيل الفيديو...';
+
+    // Keep mobile screen awake during long video rendering when supported
+    let wakeLock = null;
+    if ('wakeLock' in navigator && navigator.wakeLock?.request) {
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+    }
 
     const videoStream = canvas.captureStream(30);
     const audioStream = startAudioEngine(0, total, true);
@@ -1810,11 +1974,13 @@
       }
     }
 
+    // Use lighter bitrate for long YouTube exports so mobile RAM stays comfortable
+    const targetBitrate = total > 180 ? 2200000 : 3500000;
     let recorder;
     try {
       recorder = new MediaRecorder(
         combinedStream,
-        chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 3500000 } : { videoBitsPerSecond: 3500000 }
+        chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: targetBitrate } : { videoBitsPerSecond: targetBitrate }
       );
     } catch {
       recorder = new MediaRecorder(combinedStream);
@@ -1829,7 +1995,7 @@
       recorder.onstop = () => resolve();
     });
 
-    recorder.start(200);
+    recorder.start(500);
     const startTs = performance.now();
 
     const step = (now) => {
@@ -1844,7 +2010,7 @@
       const pct = Math.min(100, Math.round((playTime / total) * 100));
       $('exportProgressFill').style.width = pct + '%';
       $('exportProgressPct').textContent = pct + '%';
-      $('exportProgressLabel').textContent = `جاري التصوير: ${formatSec(playTime)} / ${formatSec(total)}`;
+      $('exportProgressLabel').textContent = `جاري التصوير: ${formatSec(playTime)} / ${formatSec(total)}${total >= 120 ? ' (خلي الشاشة مفتوحة)' : ''}`;
 
       if (elapsed >= total + 0.15) {
         if (recorder.state !== 'inactive') recorder.stop();
@@ -1861,6 +2027,9 @@
     }
     stopAudioEngine();
     videoStream.getTracks().forEach((t) => t.stop());
+    if (wakeLock) {
+      try { await wakeLock.release(); } catch {}
+    }
 
     isExporting = false;
     $('exportVideoBtn').disabled = false;
@@ -2053,7 +2222,20 @@
     $('drawerNewChatBtn').addEventListener('click', startNewChat);
 
     // Video Studio
+    $('videoLengthSelect')?.addEventListener('change', (e) => {
+      const preset = VIDEO_LENGTH_PRESETS[e.target.value];
+      if (preset && studioState.aspect !== preset.aspect) {
+        studioState.aspect = preset.aspect;
+        saveStudio();
+        renderStudioUI();
+      }
+    });
     $('generateScriptBtn').addEventListener('click', generateVideoScriptWithAI);
+    $('generateYtSeoBtn')?.addEventListener('click', generateYouTubeSeoPack);
+    $('copyYtPackBtn')?.addEventListener('click', () => {
+      const text = $('youtubePackText')?.value || '';
+      if (text) copyText(text, 'تم نسخ باقة نشر يوتيوب!');
+    });
     document.querySelectorAll('[data-template]').forEach((b) => {
       b.addEventListener('click', () => applyTemplate(b.dataset.template));
     });
